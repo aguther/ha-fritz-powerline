@@ -1,0 +1,43 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "FRITZ!Powerline Local",
+        "description": "LAN-Schnittstelle von Home Assistant auswählen. Der Test liest nur die Firmware.",
+        "data": {
+          "name": "Name",
+          "mac": "Powerline-MAC",
+          "interface": "Netzwerkschnittstelle"
+        }
+      }
+    },
+    "error": {
+      "invalid_mac": "Ungültige Geräte-MAC.",
+      "permission": "Kein Zugriff auf Ethernet-Rohdaten (CAP_NET_RAW).",
+      "network": "Schnittstelle nicht nutzbar.",
+      "cannot_connect": "Keine Firmware-Antwort. MAC, LAN-Schnittstelle und Layer-2-Verbindung prüfen."
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet.",
+      "linux_only": "Linux AF_PACKET required.",
+      "no_interface": "Keine Ethernet-Schnittstelle gefunden."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "management": {
+        "name": "Management erreichbar"
+      }
+    },
+    "sensor": {
+      "firmware": {
+        "name": "Firmware"
+      }
+    },
+    "button": {
+      "restart": {
+        "name": "Neustart"
+      }
+    }
+  }
+}

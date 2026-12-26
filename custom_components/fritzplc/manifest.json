@@ -1,0 +1,13 @@
+{
+  "domain": "fritzplc",
+  "name": "FRITZ!Powerline Local",
+  "codeowners": [
+    "@aguther"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/aguther/ha-fritz-powerline",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "version": "1.0.1",
+  "issue_tracker": "https://github.com/aguther/ha-fritz-powerline/issues"
+}

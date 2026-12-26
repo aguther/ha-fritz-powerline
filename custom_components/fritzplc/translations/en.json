@@ -1,0 +1,43 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "FRITZ!Powerline Local",
+        "description": "Select the Home Assistant LAN interface. Setup only reads firmware.",
+        "data": {
+          "name": "Name",
+          "mac": "Powerline MAC",
+          "interface": "Network interface"
+        }
+      }
+    },
+    "error": {
+      "invalid_mac": "Invalid device MAC.",
+      "permission": "Raw socket permission missing (CAP_NET_RAW).",
+      "network": "Interface unavailable.",
+      "cannot_connect": "No firmware reply. Check MAC, interface and layer 2 connectivity."
+    },
+    "abort": {
+      "already_configured": "Already configured.",
+      "linux_only": "Linux AF_PACKET required.",
+      "no_interface": "No Ethernet interface found."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "management": {
+        "name": "Management reachable"
+      }
+    },
+    "sensor": {
+      "firmware": {
+        "name": "Firmware"
+      }
+    },
+    "button": {
+      "restart": {
+        "name": "Restart"
+      }
+    }
+  }
+}

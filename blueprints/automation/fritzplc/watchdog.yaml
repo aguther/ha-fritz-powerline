@@ -1,0 +1,101 @@
+blueprint:
+  name: "FRITZ!Powerline · Neustart bei Ping-Ausfall"
+  description: >
+    Wähle einen im Normalbetrieb erreichbaren Ping-Sensor. Ein Neustart
+    erfolgt nur nach einem Wechsel von erreichbar auf nicht erreichbar.
+    Bei dauerhaftem Ausfall wird kein weiterer Neustart ausgelöst.
+  domain: automation
+  input:
+    ping_target:
+      name: Ping-Ziel (Adapter oder Gerät dahinter)
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+              integration: ping
+    management:
+      name: Management erreichbar (Powerline)
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+              integration: fritzplc
+    restart_button:
+      name: Neustart (Powerline)
+      selector:
+        entity:
+          filter:
+            - domain: button
+              integration: fritzplc
+    upstream:
+      name: Optionaler Kontroll-Ping (vorgelagertes Gerät)
+      description: Falls ausgewählt, muss dieses Gerät erreichbar sein.
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: binary_sensor
+              integration: ping
+    minutes:
+      name: Ausfalldauer
+      default: 3
+      selector:
+        number:
+          min: 1
+          max: 30
+          unit_of_measurement: min
+    cooldown:
+      name: Mindestabstand zwischen automatischen Neustarts
+      default: 30
+      selector:
+        number:
+          min: 5
+          max: 180
+          unit_of_measurement: min
+mode: single
+variables:
+  checks: !input upstream
+  cooldown_minutes: !input cooldown
+  target_ping: !input ping_target
+  plc_button: !input restart_button
+  plc_management: !input management
+triggers:
+  - trigger: state
+    entity_id: !input ping_target
+    from: "on"
+    to: "off"
+    for:
+      minutes: !input minutes
+conditions:
+  - condition: state
+    entity_id: !input management
+    state: "on"
+  - condition: template
+    value_template: "{{ device_id(plc_management) == device_id(plc_button) }}"
+  - condition: template
+    value_template: "{{ checks | reject('is_state', 'on') | list | count == 0 }}"
+  - condition: template
+    value_template: >
+      {{ as_timestamp(now()) - as_timestamp(this.attributes.get('last_triggered'), 0)
+         >= cooldown_minutes | int * 60 }}
+actions:
+  - condition: state
+    entity_id: !input ping_target
+    state: "off"
+  - action: button.press
+    target:
+      entity_id: !input restart_button
+    continue_on_error: true
+  - delay: "00:02:00"
+  - if:
+      - condition: template
+        value_template: "{{ not is_state(target_ping, 'on') }}"
+    then:
+      - action: persistent_notification.create
+        data:
+          title: Powerline-Verbindung prüfen
+          message: >
+            {{ target_ping }} ist zwei Minuten nach dem Neustartversuch
+            weiterhin nicht erreichbar. Prüfe den Automationsverlauf und Powerline.
+          notification_id: "fritzplc_{{ plc_button }}"
